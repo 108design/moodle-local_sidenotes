@@ -31,8 +31,8 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['access:denied'] = 'Side Notes is not available to you in this area.';
 $string['adminhelp'] = 'Administration help';
-$string['adminhelp_lists'] = 'Lists and page size';
-$string['adminhelp_lists_article'] = '<p><strong>"Notes per page"</strong> controls how many entries appear on one page in the notes centre. Choose 12, 24 or 48, or <strong>"All"</strong> to display the full list.</p><p>A page limit does not limit how many notes a user can store and does not delete or archive notes. <strong>"All"</strong> can create a long page when many notes exist.</p>';
+$string['adminhelp_lists'] = 'Lists and notes per page';
+$string['adminhelp_lists_article'] = '<p><strong>"Notes per page"</strong> controls how many entries appear on one page in the notes centre. Choose 12, 24 or 48, or <strong>"All"</strong> to display the full list.</p><p>The "Notes per page" setting limits only the displayed list, not the total number of stored notes. It does not delete or archive notes. <strong>"All"</strong> can create a long page when many notes exist.</p>';
 $string['adminhelp_notes'] = 'Using Side Notes';
 $string['adminhelp_notes_article'] = '<p>Open the notes drawer with the pen tab at the right edge. The plus tab creates a note for the current page; the folder opens notes overview. Global notes appear in the "Course-wide" or "Site-wide" tab.</p><p>The tag field suggests your existing private tags. Type a new tag and press the plus button to add it. Changes save automatically in the drawer.</p><p>Use the checkmark beside "Delete note" to archive a completed note. The drawer saves pending text first; tags and screenshots stay with the note. Open "Archive" in notes overview to restore it. If saving fails, your draft stays available.</p><p>In notes overview, use the course, tag and text filters to find your notes. Selected tags must all match. Use the pencil to edit text and "Save changes" to save it. The completion checkmark is separate from the selection checkbox used for bulk actions.</p><p>Notes without a page binding remain in the overview. "Global display" makes a note available on your own permitted pages; other people cannot see it. Archive retains completed notes. Permanent deletion and emptying the archive require confirmation. Selected notes can be exported as Markdown or PDF.</p><p>Kept course notes show their original course name. They are read-only; you can export or delete them. Keeping notes does not grant access to the course.</p><p>"This page" and "Course-wide" or "Site-wide" filter your own notes. Search text is retained between tabs; counts show matches in each scope. New notes, text selection and Alt+Q open "This page". The edge badge still counts only saved page notes. Switching to help or a Moodle drawer keeps open drafts. Help remains a separate panel.</p><p>Open "Note preferences" in the overview to choose whether to reduce new images before uploading. The setting is off initially and applies to your new images in the side panel and overview.</p>';
 $string['adminhelp_overview'] = 'Making notes available';
@@ -122,7 +122,7 @@ $string['import:explanation'] = 'Copy your own QuickNote notes into Side Notes. 
 $string['import:offer'] = '{$a} of your QuickNote notes can be imported into Side Notes.';
 $string['import:pending'] = 'New notes available: {$a}';
 $string['import:title'] = 'Import from QuickNote';
-$string['lists'] = 'Lists and page size';
+$string['lists'] = 'Lists and notes per page';
 $string['lists_help'] = 'This sets the number shown on one page of the notes centre. It does not limit stored notes.';
 $string['markdown:preview'] = 'Formatted preview';
 $string['note:add'] = 'New note';
