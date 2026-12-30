@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.34.0 — unreleased
+## 1.41.1
+
+- Load note images and format timestamps in batches to reduce repeated requests.
+- Process sidebar searches once per input change while preserving open note editors.
+- Skip empty image areas when deleting notes in bulk.
+
+## 1.34.0 â€” unreleased
 
 - Open personal notes in a side panel, with separate tabs for page and global notes.
 - Keep open drafts when switching between notes, help and Moodle drawers.
@@ -14,7 +20,7 @@
 - Sort language keys while preserving every translated value.
 - Preserve note behaviour, access checks and stored data.
 
-## 1.24.0 — unreleased
+## 1.24.0 â€” unreleased
 
 - Add an administrator preview and resumable update of source links after a Moodle domain or subdirectory move.
 - Repair page associations containing transient form arguments and recalculate imported QuickNote page hashes.
@@ -26,40 +32,40 @@
 - Fix contextual help loading on Moodle 5.2.
 - Declare all 46 bundled editor packages in Moodle's third-party library list and generate this metadata with the editor build.
 
-## 1.23.0 — 2026-10-20
+## 1.23.0 â€” 2026-10-20
 
 - Show a discreet count of notes available on the current page inside the edge tab.
 - Refresh the count after saved changes and when returning to the page.
 
-## 1.22.0 — 2026-10-20
+## 1.22.0 â€” 2026-10-20
 
 - Use the active theme's colours for links in quotations.
 
-## 1.21.0 — 2026-10-20
+## 1.21.0 â€” 2026-10-20
 
 - Restore bounded hover reveal and retraction of the notes edge tab.
 
-## 1.20.0 — 2026-10-20
+## 1.20.0 â€” 2026-10-20
 
 - Keep exposed edge tabs clickable inside the viewport while the notes panel is open.
 
-## 1.19.0 — 2026-10-17
+## 1.19.0 â€” 2026-10-17
 
 - Standardize the branded help header, topic selector and close controls.
 - Include verified JavaScript source maps.
 
-## 1.18.0 — 2026-10-16
+## 1.18.0 â€” 2026-10-16
 
 - Add product logos to administration pages and contextual help.
 
-## 1.16.0 — 2026-10-13
+## 1.16.0 â€” 2026-10-13
 
 - Distinguish completion from selection with a gray header checkmark, green in the archive.
 - Preserve completion tooltips, keyboard activation and failed-save rollback.
 - Show selection helpers as compact buttons with icons; keep icons when counters refresh.
 - Move the selected-note count beside the bulk action menu.
 
-## 1.15.0 — 2026-10-13
+## 1.15.0 â€” 2026-10-13
 
 - Add a small new-note edge tab above the main grip; move the overview tab below it.
 - Add Alt+Q / Alt+Shift+Q quick creation, with typing/IME/repeat guards and a personal opt-out.
@@ -70,16 +76,16 @@
 - Confirm permanent deletion of selected archived notes and guard batch operations with owner checks, locks and snapshots.
 - Explicitly credit Matheus Mathias' QuickNote 0.12/0.13 for the adapted lazy-loading, Speed Dial, shortcut and multi-selection concepts. Existing GPL/upstream notices remain intact.
 
-## 1.14.0 — 2026-10-11
+## 1.14.0 â€” 2026-10-11
 
 - Fix task-checkbox activation in the visual editor without moving the text cursor.
 - Keep native label and keyboard activation, undo and Markdown persistence in both editors.
 - Match task-checkbox appearance in the sidebar editor and rendered notes.
 - Include the right-edge notes grip and adjacent, same-tab Notes Center shortcut.
 - Remove the obsolete left/right placement setting; existing notes are preserved.
-- Support Moodle 4.5–5.3, with targeted Moodle 4.5 browser and save/reload checks.
+- Support Moodle 4.5â€“5.3, with targeted Moodle 4.5 browser and save/reload checks.
 
-## 1.7.1 — 2026-10-05
+## 1.7.1 â€” 2026-10-05
 
 - Add the product logo above the README title at 125 by 125 pixels.
 - Clarify current-release licence and availability.

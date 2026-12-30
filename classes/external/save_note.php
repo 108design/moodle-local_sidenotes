@@ -251,9 +251,10 @@ class save_note extends \core_external\external_api {
      *
      * @param \stdClass $note Note record.
      * @param array|null $tags Tag values for this operation.
+     * @param array|null $screenshots Preloaded screenshots, or null for a single-note lookup.
      * @return array
      */
-    public static function export_note(\stdClass $note, ?array $tags = null): array {
+    public static function export_note(\stdClass $note, ?array $tags = null, ?array $screenshots = null): array {
         $quote = (string) ($note->quote ?? '');
         $content = (string) ($note->content ?? '');
         $contentformat = isset($note->contentformat) ? (int) $note->contentformat : FORMAT_PLAIN;
@@ -289,7 +290,7 @@ class save_note extends \core_external\external_api {
             'canedit' => $canedit,
             'tagsenabled' => tag_manager::is_enabled(),
             'tags' => array_values($tags),
-            'screenshots' => screenshot_manager::get_for_note((int) $note->id),
+            'screenshots' => $screenshots ?? screenshot_manager::get_for_note((int) $note->id),
             'timecreated' => (int) $note->timecreated,
             'timemodified' => (int) $note->timemodified,
         ];

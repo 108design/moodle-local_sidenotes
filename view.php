@@ -202,6 +202,7 @@ if ($export === 'pdf' || $export === 'md' || $perpage === 0) {
     $noterecords = $DB->get_records_sql($sql, $params, $page * $perpage, $perpage);
 }
 $notetags = \local_sidenotes\local\tag_manager::get_for_notes(array_keys($noterecords), (int) $USER->id);
+$notefiles = \local_sidenotes\local\screenshot_manager::get_stored_files_for_notes(array_keys($noterecords));
 
 $recordlabel = static function (stdClass $record): string {
     if (!empty($record->retainedcourseid)) {
@@ -242,7 +243,7 @@ if ($export === 'pdf') {
     } else {
         $currentgroup = null;
         foreach ($noterecords as $record) {
-            $files = \local_sidenotes\local\screenshot_manager::get_stored_files_for_note((int) $record->id);
+            $files = $notefiles[(int)$record->id] ?? [];
             if (trim((string) $record->content) === '' && trim((string) $record->quote) === '' && !$files) {
                 continue;
             }
@@ -356,7 +357,7 @@ if ($export === 'md') {
     } else {
         $currentgroup = null;
         foreach ($noterecords as $record) {
-            $screenshots = \local_sidenotes\local\screenshot_manager::get_for_note((int) $record->id);
+            $screenshots = array_map([\local_sidenotes\local\screenshot_manager::class, 'export_file'], $notefiles[(int)$record->id] ?? []);
             if (trim((string) $record->content) === '' && trim((string) $record->quote) === '' && !$screenshots) {
                 continue;
             }
@@ -411,7 +412,7 @@ if ($export === 'md') {
 
 $notes = [];
 foreach ($noterecords as $record) {
-    $screenshots = \local_sidenotes\local\screenshot_manager::get_for_note((int) $record->id);
+    $screenshots = array_map([\local_sidenotes\local\screenshot_manager::class, 'export_file'], $notefiles[(int)$record->id] ?? []);
     $sourceurl = clean_param(
         \local_sidenotes\local\source_move_manager::resolve_stored_url(
             (string) $record->url

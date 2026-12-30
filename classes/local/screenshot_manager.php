@@ -175,6 +175,62 @@ final class screenshot_manager {
     }
 
     /**
+     * Load stored screenshots for caller-authorised notes, preserving per-note ordering.
+     * @param int[] $noteids Already ownership-checked note IDs.
+     * @return array<int, array> Stored files grouped by note ID.
+     */
+    public static function get_stored_files_for_notes(array $noteids): array {
+        global $DB;
+        $result = [];
+        $fs = get_file_storage();
+        foreach (array_chunk(array_values(array_unique(array_map('intval', $noteids))), 500) as $chunk) {
+            [$insql, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'note');
+            $params += ['context' => context_system::instance()->id, 'component' => 'local_sidenotes',
+                'area' => self::FILEAREA, 'directory' => '.'];
+            $files = $DB->get_records_sql("SELECT f.* FROM {files} f
+                WHERE f.contextid = :context AND f.component = :component AND f.filearea = :area
+                  AND f.filename <> :directory AND f.itemid $insql
+                ORDER BY f.timecreated ASC, f.id ASC", $params);
+            foreach ($files as $file) {
+                $result[(int)$file->itemid][] = $fs->get_file_instance($file);
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Export screenshots for caller-authorised notes in bounded batch queries.
+     * @param int[] $noteids Already ownership-checked note IDs.
+     * @return array<int, array> Exported files grouped by note ID.
+     */
+    public static function get_for_notes(array $noteids): array {
+        $result = [];
+        foreach (self::get_stored_files_for_notes($noteids) as $noteid => $files) {
+            $result[$noteid] = array_map([self::class, 'export_file'], $files);
+        }
+        return $result;
+    }
+
+    /**
+     * Delete file areas only for caller-authorised notes with stored screenshots.
+     * @param int[] $noteids Already ownership-checked note IDs.
+     */
+    public static function delete_for_notes(array $noteids): void {
+        global $DB;
+        foreach (array_chunk(array_values(array_unique(array_map('intval', $noteids))), 500) as $chunk) {
+            [$insql, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'note');
+            $params += ['context' => context_system::instance()->id, 'component' => 'local_sidenotes',
+                'area' => self::FILEAREA, 'directory' => '.'];
+            $ids = $DB->get_fieldset_sql("SELECT DISTINCT f.itemid FROM {files} f
+                WHERE f.contextid = :context AND f.component = :component AND f.filearea = :area
+                  AND f.filename <> :directory AND f.itemid $insql", $params);
+            foreach ($ids as $noteid) {
+                self::delete_for_note((int)$noteid);
+            }
+        }
+    }
+
+    /**
      * Delete one owned screenshot.
      */
     public static function delete_file(int $fileid, int $noteid): bool {

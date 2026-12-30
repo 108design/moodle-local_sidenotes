@@ -132,8 +132,8 @@ final class archive_manager {
         global $DB;
         $transaction = $DB->start_delegated_transaction();
         try {
+            screenshot_manager::delete_for_notes(array_column($notes, 'id'));
             foreach ($notes as $note) {
-                screenshot_manager::delete_for_note((int) $note->id);
                 tag_manager::remove_for_note((int) $note->id, $userid);
                 $DB->delete_records('local_sidenotes_notes', ['id' => $note->id, 'userid' => $userid]);
             }

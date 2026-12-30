@@ -100,8 +100,8 @@ class observers {
         global $DB;
 
         $notes = $DB->get_records('local_sidenotes_notes', $conditions, '', 'id,userid');
+        \local_sidenotes\local\screenshot_manager::delete_for_notes(array_column($notes, 'id'));
         foreach ($notes as $note) {
-            \local_sidenotes\local\screenshot_manager::delete_for_note((int) $note->id);
             \local_sidenotes\local\tag_manager::remove_for_note((int) $note->id, (int) $note->userid);
         }
         $DB->delete_records('local_sidenotes_notes', $conditions);

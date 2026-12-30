@@ -116,6 +116,7 @@ class get_notes extends \core_external\external_api {
         );
         $records = array_values($records);
         $tags = tag_manager::get_for_notes(array_column($records, 'id'), (int) $USER->id);
+        $screenshots = \local_sidenotes\local\screenshot_manager::get_for_notes(array_column($records, 'id'));
         $result = [];
         // This read operation cannot change course policy. Reuse only within this call,
         // never across later settings/restore/enrolment writes or another user request.
@@ -130,7 +131,7 @@ class get_notes extends \core_external\external_api {
                     continue;
                 }
             }
-            $result[] = save_note::export_note($record, $tags[(int) $record->id] ?? []);
+            $result[] = save_note::export_note($record, $tags[(int) $record->id] ?? [], $screenshots[(int)$record->id] ?? []);
         }
         return $result;
     }

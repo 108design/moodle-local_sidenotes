@@ -213,27 +213,57 @@ define([
         return state.root.querySelector(SELECTORS.note + '[data-note-key="' + key + '"]');
     };
 
+    var formattedDateCache = new Map();
+    var pendingDates = [];
+    var dateFlushScheduled = false;
+    var getFormattedDate = function(timestamp) {
+        if (formattedDateCache.has(timestamp)) {return formattedDateCache.get(timestamp);}
+        var value = new Promise(function(resolve, reject) {
+            pendingDates.push({timestamp: timestamp, resolve: resolve, reject: reject});
+        });
+        formattedDateCache.set(timestamp, value);
+        // Bound memory during long-lived sessions without cancelling pending requests.
+        if (formattedDateCache.size > 1000) {formattedDateCache.delete(formattedDateCache.keys().next().value);}
+        if (!dateFlushScheduled) {
+            dateFlushScheduled = true;
+            Promise.resolve().then(function() {
+                var batch = pendingDates;
+                pendingDates = [];
+                dateFlushScheduled = false;
+                return Str.get_string('strftimedatetimeshort', 'langconfig').then(function(format) {
+                    return UserDate.get(batch.map(function(item) {return {timestamp: item.timestamp, format: format};}));
+                }).then(function(dates) {
+                    batch.forEach(function(item, index) {item.resolve(dates[index]);});
+                }).catch(function(error) {
+                    batch.forEach(function(item) {
+                        formattedDateCache.delete(item.timestamp);
+                        item.reject(error);
+                    });
+                });
+            });
+        }
+        return value;
+    };
+
     var setNoteStatus = function(noteEl, text, timestamp) {
         var statusEl = noteEl.querySelector(SELECTORS.status);
         if (statusEl) {
             if (text) {
                 statusEl.textContent = text;
             } else if (timestamp) {
-                Str.get_string('strftimedatetimeshort', 'langconfig').then(function(format) {
-                    return UserDate.get([{
-                        timestamp: timestamp,
-                        format: format
-                    }]);
-                }).then(function(dates) {
+                getFormattedDate(timestamp).then(function(date) {
                     var noteKey = noteEl.getAttribute('data-note-key');
                     var note = getNoteByKey(noteKey);
                     // Only update if the note hasn't changed its status while we were fetching the date
                     if (note && !note.status && note.timemodified === timestamp) {
-                        statusEl.textContent = state.strings.updatedlabel + ': ' + dates[0];
+                        statusEl.textContent = state.strings.updatedlabel + ': ' + date;
                     }
                     return true;
                 }).catch(function() {
-                    statusEl.textContent = state.strings.updatedlabel + ': ' + new Date(timestamp * 1000).toLocaleString();
+                    var note = getNoteByKey(noteEl.getAttribute('data-note-key'));
+                    if (note && !note.status && note.timemodified === timestamp) {
+                        statusEl.textContent = state.strings.updatedlabel + ': ' + new Date(timestamp * 1000).toLocaleString();
+                    }
                 });
             } else {
                 statusEl.textContent = '';
@@ -1583,13 +1613,6 @@ define([
             }, Promise.resolve(note.mediarequest));
         });
 
-        state.root.addEventListener('keyup', function(e) {
-            var search = e.target.closest(SELECTORS.search);
-            if (search) {
-                handleSearchInput();
-            }
-        });
-
         var handleSearchInput = function() {
             var term = getSearchTerm();
             var clearBtn = state.root.querySelector(SELECTORS.clearsearch);
@@ -1607,7 +1630,7 @@ define([
                 return;
             }
 
-            renderNotes();
+            applyFilter();
 
             if (!term) {
                 var emptyState = getList().querySelector(SELECTORS.emptystate);
