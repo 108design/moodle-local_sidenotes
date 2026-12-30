@@ -70,4 +70,24 @@ final class screenshot_batch_test extends \advanced_testcase {
         $this->assertCount(2, screenshot_manager::get_for_note($ids[48]));
         $this->assertNotFalse($fs->get_file_by_id($alien->get_id()));
     }
+
+    /** A removed image can leave only its Moodle directory record behind. */
+    public function test_bulk_delete_removes_directory_only_areas(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $owner = $this->getDataGenerator()->create_user();
+        $id = $DB->insert_record('local_sidenotes_notes', (object)[
+            'userid' => $owner->id, 'courseid' => 0, 'content' => 'Directory regression',
+            'contentformat' => FORMAT_PLAIN, 'pagehash' => hash('sha256', 'directory-regression'),
+            'url' => '', 'isglobal' => 1, 'timecreated' => time(), 'timemodified' => time(),
+        ]);
+        $fs = get_file_storage();
+        $contextid = \context_system::instance()->id;
+        $dir = $fs->create_directory($contextid, 'local_sidenotes', screenshot_manager::FILEAREA, $id, '/', $owner->id);
+        $unrelated = $fs->create_directory($contextid, 'local_sidenotes', 'unrelated', $id, '/', $owner->id);
+        screenshot_manager::delete_for_notes([$id]);
+        $this->assertFalse($DB->record_exists('files', ['id' => $dir->get_id()]));
+        $this->assertTrue($DB->record_exists('files', ['id' => $unrelated->get_id()]));
+    }
 }

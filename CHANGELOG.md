@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.41.2
+
+- Bulk deletion now removes empty image directories left after an image was deleted individually.
+
 ## 1.41.1
 
 - Load note images and format timestamps in batches to reduce repeated requests.

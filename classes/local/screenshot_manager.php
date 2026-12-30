@@ -220,10 +220,10 @@ final class screenshot_manager {
         foreach (array_chunk(array_values(array_unique(array_map('intval', $noteids))), 500) as $chunk) {
             [$insql, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'note');
             $params += ['context' => context_system::instance()->id, 'component' => 'local_sidenotes',
-                'area' => self::FILEAREA, 'directory' => '.'];
+                'area' => self::FILEAREA];
             $ids = $DB->get_fieldset_sql("SELECT DISTINCT f.itemid FROM {files} f
                 WHERE f.contextid = :context AND f.component = :component AND f.filearea = :area
-                  AND f.filename <> :directory AND f.itemid $insql", $params);
+                  AND f.itemid $insql", $params);
             foreach ($ids as $noteid) {
                 self::delete_for_note((int)$noteid);
             }
